@@ -49,8 +49,24 @@ class TestValidation(unittest.TestCase):
                 }
             ],
         }
-        errors = validate_spec(valid_spec)
+        # This test exercises structural validation only, not final-export approval.
+        errors = validate_spec(valid_spec, require_approval=False)
         self.assertEqual(errors, [])
+
+    def test_final_validation_rejects_missing_creative_brief(self):
+        spec = {
+            "title": "Missing Brief",
+            "profile": "developer_workflow",
+            "scenes": [
+                {"type": "title", "duration": 1.0, "headline": "Preview"}
+            ],
+        }
+        errors = validate_spec(spec, require_approval=True)
+        self.assertTrue(any("creative brief is required" in e.lower() for e in errors))
+
+        # Preview/structural validation can explicitly bypass the final-export gate.
+        preview_errors = validate_spec(spec, require_approval=False)
+        self.assertFalse(any("creative brief is required" in e.lower() for e in preview_errors))
 
     def test_missing_required_fields(self):
         bad_spec = {"title": "Missing Scenes and Profile"}
@@ -182,6 +198,15 @@ class TestValidation(unittest.TestCase):
         bad_ev["evidence"] = [{"source_url": "https://example.com", "retrieved_at": "2026-10-18", "note": "test", "verification_status": "fabricated"}]
         errs = validate_creative_brief(bad_ev)
         self.assertTrue(any("verification_status" in e for e in errs))
+
+        missing_status = dict(valid_upgraded_brief)
+        missing_status["evidence"] = [{
+            "source_url": "https://example.com",
+            "retrieved_at": "2026-10-18",
+            "note": "test",
+        }]
+        errs = validate_creative_brief(missing_status)
+        self.assertTrue(any("missing 'verification_status'" in e for e in errs))
 
     def test_contrast_ratio_calculation(self):
         from src.renderer.validator import calculate_contrast_ratio

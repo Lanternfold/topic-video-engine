@@ -34,12 +34,14 @@
       {
         "source_url": "https://www.gartner.com/en/newsroom/press-releases",
         "retrieved_at": "2026-10-11T19:45:00Z",
-        "note": "Enterprise cloud waste estimate methodology and aggregate spending benchmarks"
+        "note": "Enterprise cloud waste estimate methodology and aggregate spending benchmarks",
+        "verification_status": "unverified"
       },
       {
         "source_url": "https://www.flexera.com/blog/cloud/cloud-computing-trends-state-of-the-cloud-report/",
         "retrieved_at": "2026-10-11T19:50:00Z",
-        "note": "Cross-sector survey data on unallocated capacity and weekend idle utilization"
+        "note": "Cross-sector survey data on unallocated capacity and weekend idle utilization",
+        "verification_status": "unverified"
       }
     ],
     "approval": {

@@ -34,12 +34,14 @@
       {
         "source_url": "https://pytest-split.readthedocs.io/en/latest/",
         "retrieved_at": "2026-10-11T20:10:00Z",
-        "note": "Documentation reference for --splits and timing durations cache"
+        "note": "Documentation reference for --splits and timing durations cache",
+        "verification_status": "unverified"
       },
       {
         "source_url": "https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs",
         "retrieved_at": "2026-10-11T20:12:00Z",
-        "note": "Matrix job execution pattern for parallel GitHub Actions runners"
+        "note": "Matrix job execution pattern for parallel GitHub Actions runners",
+        "verification_status": "unverified"
       }
     ],
     "approval": {
