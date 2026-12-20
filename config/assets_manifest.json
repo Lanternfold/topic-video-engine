@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Explicit asset manifest recording verified media assets, cryptographic hashes, provenance, licensing, and mandatory disclosure labels.",
+  "assets": {
+    "utah_desert_ranch_plate": {
+      "id": "utah_desert_ranch_plate",
+      "path": "assets/cinematic_experiment/utah_desert_ranch_plate.jpg",
+      "description": "High-resolution atmospheric photography plate depicting remote high-desert terrain and homestead outbuildings in Utah's Uintah Basin.",
+      "provenance": "Regional photographic study of high-desert terrain near Fort Duchesne / Uintah Basin, Utah.",
+      "licensing": {
+        "type": "editorial_licensed",
+        "holder": "Internal Studio Production",
+        "commercial_use": false,
+        "notes": "Cleared for editorial and documentary video production."
+      },
+      "authenticity": "historical_reconstruction",
+      "disclosure_label": "HISTORICAL RECONSTRUCTION // REGIONAL TOPOGRAPHY",
+      "sha256": "bf5d52affccbb0def7556342303018141f728c8f73446481210283e7d9c29eae",
+      "size_bytes": 888218,
+      "tags": ["ranch", "landscape", "utah", "uintah_basin", "reconstruction"]
+    },
+    "authentic_dia_dird_13_cover": {
+      "id": "authentic_dia_dird_13_cover",
+      "path": "assets/pilot_skinwalker/authentic_dia_dird_13_cover.png",
+      "description": "Authentic declassified cover of DIA AAWSAP Defense Intelligence Reference Document #13: Warp Drive, Dark Energy, and the Manipulation of Extra Dimensions.",
+      "provenance": "Defense Intelligence Agency FOIA Case #00159-2018 (Contract HHM402-08-C-0072; contractor BAASS).",
+      "licensing": {
+        "type": "public_domain_usg",
+        "holder": "U.S. Federal Government",
+        "commercial_use": true,
+        "notes": "Work of the United States Federal Government declassified and released into public domain under FOIA."
+      },
+      "authenticity": "authentic_historical_document",
+      "disclosure_label": "AUTHENTIC GOVERNMENT RECORD // DIA DIRD-13",
+      "sha256": "4ecf5f6033a42428579d73d0643e485fc4f5f4a6833a6803b367b5419cfcd95f",
+      "size_bytes": 222202,
+      "tags": ["dia", "aawsap", "dird", "warp_drive", "primary_source"]
+    },
+    "authentic_dia_dird_18_cover": {
+      "id": "authentic_dia_dird_18_cover",
+      "path": "assets/pilot_skinwalker/authentic_dia_dird_18_cover.png",
+      "description": "Authentic declassified cover of DIA AAWSAP Defense Intelligence Reference Document #18: Concepts for Extracting Energy from the Quantum Vacuum.",
+      "provenance": "Defense Intelligence Agency FOIA Case #00159-2018 (Contract HHM402-08-C-0072; contractor BAASS).",
+      "licensing": {
+        "type": "public_domain_usg",
+        "holder": "U.S. Federal Government",
+        "commercial_use": true,
+        "notes": "Work of the United States Federal Government declassified and released into public domain under FOIA."
+      },
+      "authenticity": "authentic_historical_document",
+      "disclosure_label": "AUTHENTIC GOVERNMENT RECORD // DIA DIRD-18",
+      "sha256": "da04da66f863c2c50431db4e41f34c52ad5b5504c46267c75dc6438c1073d555",
+      "size_bytes": 224796,
+      "tags": ["dia", "aawsap", "dird", "vacuum_energy", "primary_source"]
+    },
+    "dia_foia_document_excerpt": {
+      "id": "dia_foia_document_excerpt",
+      "path": "assets/pilot_skinwalker/dia_foia_document_excerpt.png",
+      "description": "Primary Defense Intelligence Agency FOIA document release letter detailing AAWSAP contract deliverables to Senate Armed Services Committee.",
+      "provenance": "Defense Intelligence Agency Office of Corporate Communications FOIA Release (Jan 16, 2019).",
+      "licensing": {
+        "type": "public_domain_usg",
+        "holder": "U.S. Federal Government",
+        "commercial_use": true,
+        "notes": "Official public FOIA declassification letter."
+      },
+      "authenticity": "authentic_historical_document",
+      "disclosure_label": "PRIMARY DIA FOIA RECORD // CONTRACT HHM402-08-C-0072",
+      "sha256": "7276cda9072aa4599f2dcb8eecce25c5ce947f8a564effb61f83801d834cd7c4",
+      "size_bytes": 69845,
+      "tags": ["dia", "aawsap", "foia", "contract", "primary_source"]
+    },
+    "uintah_basin_editorial_landscape": {
+      "id": "uintah_basin_editorial_landscape",
+      "path": "assets/pilot_skinwalker/uintah_basin_editorial_landscape.png",
+      "description": "Original editorial illustration depicting the topographic basin and mesa contours of the Uintah Basin, Utah.",
+      "provenance": "Studio editorial illustration commissioned for topographic geographic context.",
+      "licensing": {
+        "type": "custom_internal",
+        "holder": "Lanternfold Studio",
+        "commercial_use": true,
+        "notes": "Proprietary original illustration for editorial use."
+      },
+      "authenticity": "editorial_illustration",
+      "disclosure_label": "EDITORIAL ILLUSTRATION // REGIONAL TOPOGRAPHY",
+      "sha256": "f3e7cc297a3120d4b6bc9af7659a9b2ff299b790efd1311faad91b6ca0ca0028",
+      "size_bytes": 21910,
+      "tags": ["illustration", "uintah_basin", "utah", "landscape"]
+    }
+  }
+}
+

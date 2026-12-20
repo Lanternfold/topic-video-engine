@@ -1,0 +1,79 @@
+{
+  "id": "paranormal_case_file",
+  "name": "Paranormal Case File Dossier",
+  "description": "Cinematic documentary investigative dossier with authentic document excerpts, atmospheric landscapes, and high-contrast mobile typography (9:16 vertical)",
+  "colors": {
+    "background": "#080c14",
+    "foreground": "#e2e8f0",
+    "secondary": "#94a3b8",
+    "muted": "#475569",
+    "accent": "#ef4444",
+    "accent_secondary": "#f59e0b",
+    "card_bg": "#0f172a",
+    "card_border": "#1e293b",
+    "code_bg": "#06090e",
+    "badge_bg": "#2a0d0d",
+    "badge_text": "#f87171",
+    "stamp_verified": "#10b981",
+    "stamp_unverified": "#f59e0b",
+    "stamp_unauthorized": "#ef4444"
+  },
+  "typography": {
+    "font_families": [
+      "Helvetica Neue",
+      "Arial",
+      "Menlo",
+      "SF Pro Mono",
+      "Consolas"
+    ],
+    "title_size": 72,
+    "headline_size": 56,
+    "subtitle_size": 36,
+    "body_size": 28,
+    "code_size": 24,
+    "metric_size": 96,
+    "caption_size": 24,
+    "badge_size": 22
+  },
+  "layout": {
+    "padding_x": 72,
+    "padding_y": 140,
+    "card_padding": 32,
+    "border_radius": 2,
+    "header_style": "forensic_bracket",
+    "line_spacing": 12,
+    "mobile_safe_area": {
+      "top": 140,
+      "bottom": 180,
+      "sides": 72
+    }
+  },
+  "components": {
+    "terminal": {
+      "show_window_dots": false,
+      "window_title": "DOSSIER // DIA_AAWSAP_AUDIT",
+      "prompt_symbol": ">",
+      "prompt_color": "#ef4444",
+      "command_color": "#f8fafc",
+      "output_color": "#94a3b8",
+      "success_color": "#10b981",
+      "error_color": "#ef4444"
+    },
+    "stat": {
+      "number_color": "#f59e0b",
+      "label_color": "#e2e8f0",
+      "rule_color": "#ef4444"
+    },
+    "chart": {
+      "bar_color": "#1e293b",
+      "bar_color_highlight": "#ef4444",
+      "bar_bg": "#0f172a",
+      "bar_height": 40,
+      "bar_radius": 2,
+      "grid_color": "#1e293b",
+      "label_color": "#e2e8f0",
+      "value_color": "#f59e0b"
+    }
+  }
+}
+

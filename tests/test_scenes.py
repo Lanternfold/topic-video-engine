@@ -16,6 +16,7 @@ class TestSceneRendering(unittest.TestCase):
             "developer_workflow": load_profile("developer_workflow", Path("config/profiles")),
             "editorial_data_story": load_profile("editorial_data_story", Path("config/profiles")),
             "kinetic_editorial": load_profile("kinetic_editorial", Path("config/profiles")),
+            "paranormal_case_file": load_profile("paranormal_case_file", Path("config/profiles")),
         }
 
     def _test_scene(self, scene_type: str, scene_data: dict):
@@ -129,6 +130,59 @@ class TestSceneRendering(unittest.TestCase):
             }
         )
 
+    def test_dossier_scene(self):
+        self._test_scene(
+            "dossier",
+            {
+                "headline": "Declassified Program Audit",
+                "supporting_text": "Evaluating DIA AAWSAP Contract HHM402-08-C-0072",
+                "tag": "CASE FILE // PRIMARY RECORD",
+                "metric": "$22,000,000",
+                "metric_label": "TOTAL PROGRAM APPROPRIATION (FY08-FY10)",
+                "footnote": "Source: Defense Intelligence Agency FOIA Record",
+            },
+        )
+
+    def test_dossier_scene_with_background_image(self):
+        self._test_scene(
+            "evidence_card",
+            {
+                "headline": "Regional Topography Context",
+                "supporting_text": "Uintah Basin, Utah",
+                "background_image": "assets/pilot_skinwalker/uintah_basin_editorial_landscape.png",
+                "tag": "GEOGRAPHIC CONTEXT",
+                "footnote": "Original Editorial Illustration",
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHeaderLegibility(unittest.TestCase):
+    """Headers stay readable on bright plates such as scanned documents."""
+
+    def _render_on(self, color):
+        import tempfile
+        from PIL import ImageStat
+        profile = load_profile("paranormal_case_file", Path("config/profiles"))
+        with tempfile.TemporaryDirectory() as tmp:
+            plate = Path(tmp) / "plate.png"
+            Image.new("RGB", (1080, 1920), color).save(plate)
+            renderer = get_scene_renderer("dossier", profile=profile, width=1080, height=1920)
+            img = renderer.render({
+                "background_image": str(plate),
+                "headline": "38 Theoretical Physics Studies",
+                "supporting_text": "Warp drive, dark energy, extra dimensions",
+                "tag": "AUTHENTIC GOVERNMENT RECORD",
+            })
+            band = img.crop((0, renderer.pad_y, 1080, renderer.pad_y + 160)).convert("L")
+            return ImageStat.Stat(band).mean[0]
+
+    def test_bright_plate_gets_dark_header_band(self):
+        self.assertLess(self._render_on((250, 250, 250)), 90)
+
+    def test_dark_plate_is_left_alone(self):
+        # A dark plate is already legible; the guard must not change its exposure.
+        self.assertLess(self._render_on((20, 20, 24)), 60)

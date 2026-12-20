@@ -1,0 +1,47 @@
+{
+  "title": "Skinwalker Ranch POC: The $22M Pentagon Mystery",
+  "profile": "paranormal_case_file",
+  "creative_brief": "prototypes/paranormal_case_file/creative_brief.json",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "filename": "poc_skinwalker_hook.mp4"
+  },
+  "scenes": [
+    {
+      "id": "beat_1_landscape",
+      "type": "dossier",
+      "duration": 3.0,
+      "headline": "THE PENTAGON'S $22,000,000 MYSTERY",
+      "supporting_text": "Uintah Basin, Utah",
+      "tag": "INVESTIGATIVE CASE FILE",
+      "background_image": "assets/pilot_skinwalker/uintah_basin_editorial_landscape.png",
+      "scrim_alpha": 140,
+      "footnote": "Original Editorial Illustration // Regional Topography (Uintah Basin, UT)",
+      "motion": {
+        "preset": "push_in",
+        "strength": 0.06
+      },
+      "focal_point": "Uintah Basin Desert Landscape & $22M Mystery Title"
+    },
+    {
+      "id": "beat_2_contract_excerpt",
+      "type": "dossier",
+      "duration": 3.0,
+      "headline": "Why Was a Defense Contractor Investigating a Utah Ranch?",
+      "supporting_text": "Contract HHM402-08-C-0072 // Sole Respondent Award",
+      "tag": "PRIMARY DIA FOIA RECORD",
+      "metric": "$22,000,000",
+      "metric_label": "TOTAL AAWSAP PROGRAM FUNDING (FY2008–FY2010)",
+      "background_image": "assets/pilot_skinwalker/dia_foia_document_excerpt.png",
+      "scrim_alpha": 130,
+      "footnote": "Source: Defense Intelligence Agency FOIA Record (Jan 16, 2019)",
+      "motion": {
+        "preset": "pan_right",
+        "strength": 0.05
+      },
+      "focal_point": "$22M Total Program Funding & Authentic DIA Contract Header"
+    }
+  ]
+}

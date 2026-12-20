@@ -16,3 +16,14 @@ output/
 Thumbs.db
 .idea/
 .vscode/
+
+# Node / prototypes
+node_modules/
+prototypes/*/out/
+prototypes/*/build/
+prototypes/*/dist/
+
+# Assets without a clear redistribution licence (kept local only)
+assets/cinematic_experiment/
+assets/pilot_skinwalker/uintah_basin_editorial_landscape.png
+prototypes/remotion_eval/public/ranch_plate.jpg

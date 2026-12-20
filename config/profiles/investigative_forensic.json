@@ -17,20 +17,20 @@
   },
   "typography": {
     "font_families": [
+      "Helvetica Neue",
+      "Arial",
       "Menlo",
       "SF Pro Mono",
-      "Monaco",
-      "Courier New",
       "Consolas"
     ],
-    "title_size": 50,
-    "headline_size": 38,
-    "subtitle_size": 22,
-    "body_size": 20,
-    "code_size": 20,
-    "metric_size": 76,
-    "caption_size": 17,
-    "badge_size": 15
+    "title_size": 60,
+    "headline_size": 46,
+    "subtitle_size": 28,
+    "body_size": 24,
+    "code_size": 22,
+    "metric_size": 92,
+    "caption_size": 22,
+    "badge_size": 20
   },
   "layout": {
     "padding_x": 64,

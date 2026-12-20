@@ -1,10 +1,42 @@
 """Base scene class and drawing primitives for Topic Video Engine."""
 
 from abc import ABC, abstractmethod
+import math
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
 
 from src.scenes.fonts import get_font
+
+_BACKGROUND_IMAGE_CACHE: Dict[Tuple[str, int, int, int, str], Image.Image] = {}
+
+
+def create_gradient_scrim(
+    width: int,
+    height: int,
+    bg_color: Tuple[int, int, int] = (10, 13, 20),
+    top_h: int = 420,
+    bot_h: int = 560,
+    top_alpha: int = 190,
+    bot_alpha: int = 220,
+) -> Image.Image:
+    """Create a vertical gradient scrim mask protecting legibility at top and bottom
+
+    while leaving the center 50% unobstructed.
+    """
+    scrim = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(scrim)
+    for y in range(top_h):
+        t = y / max(1, top_h)
+        alpha = int(top_alpha * (1.0 - math.sin(t * math.pi / 2)))
+        draw.line([(0, y), (width, y)], fill=(*bg_color, alpha))
+    start_y = height - bot_h
+    for i in range(bot_h):
+        y = start_y + i
+        t = i / max(1, bot_h)
+        alpha = int(bot_alpha * (t ** 1.5))
+        draw.line([(0, y), (width, y)], fill=(*bg_color, min(255, alpha)))
+    return scrim
 
 
 def hex_to_rgb(hex_color: str) -> Tuple[int, int, int]:
@@ -132,12 +164,95 @@ class BaseScene(ABC):
 
         return curr_y + box_h
 
-    def create_canvas(self) -> Tuple[Image.Image, ImageDraw.ImageDraw]:
-        """Create a blank canvas pre-filled with the profile's background color."""
+    def create_canvas(
+        self,
+        background_image: Optional[str] = None,
+        scrim_alpha: int = 160,
+        scrim_type: str = "gradient",
+    ) -> Tuple[Image.Image, ImageDraw.ImageDraw]:
+        """Create a blank canvas or load/cache a background image with exposure preservation and contrast scrim."""
         bg_color = hex_to_rgb(self.colors.get("background", "#0d1117"))
+        if background_image:
+            img_path = Path(background_image)
+            if img_path.is_file():
+                cache_key = (str(img_path.resolve()), self.width, self.height, scrim_alpha, scrim_type)
+                if cache_key in _BACKGROUND_IMAGE_CACHE:
+                    base_img = _BACKGROUND_IMAGE_CACHE[cache_key].copy()
+                    return base_img, ImageDraw.Draw(base_img)
+
+                loaded = Image.open(img_path).convert("RGBA")
+
+                # Exposure preservation: detect under-exposed assets (mean luminance < 30)
+                gray = loaded.convert("L")
+                stat = ImageStat.Stat(gray)
+                if stat.mean[0] < 30:
+                    rgb = loaded.convert("RGB")
+                    boosted = ImageOps.autocontrast(rgb, cutoff=0.5)
+                    enhancer = ImageEnhance.Brightness(boosted)
+                    boosted = enhancer.enhance(1.25)
+                    loaded = boosted.convert("RGBA")
+
+                lw, lh = loaded.size
+                scale = max(self.width / lw, self.height / lh)
+                nw = max(self.width, round(lw * scale))
+                nh = max(self.height, round(lh * scale))
+                resized = loaded.resize((nw, nh), Image.Resampling.LANCZOS)
+                crop_x = (nw - self.width) // 2
+                crop_y = (nh - self.height) // 2
+                cropped = resized.crop((crop_x, crop_y, crop_x + self.width, crop_y + self.height))
+
+                if scrim_type == "gradient":
+                    scrim = create_gradient_scrim(self.width, self.height, bg_color=bg_color)
+                    cropped = Image.alpha_composite(cropped, scrim)
+                elif scrim_alpha > 0:
+                    capped_alpha = min(120, max(0, scrim_alpha))
+                    scrim = Image.new("RGBA", (self.width, self.height), (*bg_color, capped_alpha))
+                    cropped = Image.alpha_composite(cropped, scrim)
+
+                final_img = cropped.convert("RGB")
+                _BACKGROUND_IMAGE_CACHE[cache_key] = final_img
+                base_img = final_img.copy()
+                return base_img, ImageDraw.Draw(base_img)
+
         img = Image.new("RGB", (self.width, self.height), bg_color)
         draw = ImageDraw.Draw(img)
         return img, draw
+
+    def ensure_header_legibility(
+        self,
+        img: Image.Image,
+        headline: str,
+        tag: Optional[str] = None,
+        supporting_text: Optional[str] = None,
+        threshold: float = 95.0,
+    ) -> bool:
+        """Darken the header band when the background behind it is too bright.
+
+        Bright plates (document scans, overexposed photos) defeat the gradient
+        scrim, leaving light header text unreadable. Measures the band the
+        header will occupy and, when its mean luminance exceeds the threshold,
+        blends it towards the card background. Returns True when it darkened.
+        """
+        probe = Image.new("RGB", (self.width, self.height))
+        y1 = self.draw_header(ImageDraw.Draw(probe), headline=headline, tag=tag, supporting_text=supporting_text)
+        y0 = 0
+        y1 = min(self.height, y1 + 28)
+        if y1 <= y0:
+            return False
+        if ImageStat.Stat(img.crop((0, self.pad_y, self.width, y1)).convert("L")).mean[0] <= threshold:
+            return False
+        feather = min(90, self.height - y1)
+        box = (0, y0, self.width, y1 + feather)
+        band = img.crop(box)
+        panel_color = hex_to_rgb(self.colors.get("card_bg", self.colors.get("background", "#0d1117")))
+        panel = Image.new(band.mode, band.size, panel_color if band.mode == "RGB" else (*panel_color, 255))
+        # Opaque enough for the header, fading out over `feather` px below it.
+        mask = Image.new("L", band.size, 236)
+        solid = y1 - y0
+        for i in range(feather):
+            mask.paste(int(236 * (1 - (i + 1) / (feather + 1))), (0, solid + i, self.width, solid + i + 1))
+        img.paste(Image.composite(panel, band, mask), box)
+        return True
 
     def draw_header(
         self,
@@ -199,17 +314,13 @@ class BaseScene(ABC):
             curr_y += 18
 
         elif header_style == "forensic_bracket":
-            # Forensic style: Diagnostic bracket prefix + coordinate timestamp rule
-            bracket_text = f"[ {tag.upper() if tag else 'AUDIT // TELEMETRY'} ]"
+            # Forensic style: Clean diagnostic bracket prefix + technical rule
+            bracket_text = f"[ {tag.upper() if tag else 'DOSSIER'} ]"
             draw.text((self.pad_x, curr_y), bracket_text, fill=accent_color, font=self.font_badge)
             tb = draw.textbbox((self.pad_x, curr_y), bracket_text, font=self.font_badge)
             
-            # Technical scanline / hairline rule with coordinate ticks
             rule_y = tb[3] + 12
-            draw.line([(self.pad_x, rule_y), (self.width - self.pad_x, rule_y)], fill=card_border_color, width=1)
-            # Corner accent notch
-            draw.line([(self.pad_x, rule_y - 6), (self.pad_x, rule_y + 6)], fill=accent_color, width=2)
-            draw.line([(self.width - self.pad_x, rule_y - 6), (self.width - self.pad_x, rule_y + 6)], fill=accent_color, width=2)
+            draw.line([(self.pad_x, rule_y), (self.width - self.pad_x, rule_y)], fill=card_border_color, width=2)
             curr_y = rule_y + 18
 
         elif header_style == "cinematic_hud":
@@ -251,15 +362,22 @@ class BaseScene(ABC):
         """Render footnote or attribution along bottom padding."""
         if not footnote:
             return
-        caption_color = hex_to_rgb(self.colors.get("muted", "#6b7280"))
+        caption_color = hex_to_rgb(self.colors.get("secondary", "#94a3b8"))
         accent_color = hex_to_rgb(self.colors.get("accent", "#38bdf8"))
-        tb = draw.textbbox((0, 0), footnote, font=self.font_caption)
-        fh = tb[3] - tb[1]
-        fy = self.height - max(self.pad_y, getattr(self, "safe_bottom", 160)) + 20
+        max_w = self.width - 2 * self.pad_x - 30
+        lines = wrap_text(footnote, self.font_caption, max_w, draw)
+        if not lines:
+            return
+        line_h = 28
+        total_h = len(lines) * line_h
+        fy = self.height - max(self.pad_y, getattr(self, "safe_bottom", 160)) - total_h - 10
 
         # Small accent indicator dot or tick
-        draw.rectangle([self.pad_x, fy + 4, self.pad_x + 8, fy + 12], fill=accent_color)
-        draw.text((self.pad_x + 18, fy), footnote, fill=caption_color, font=self.font_caption)
+        draw.rectangle([self.pad_x, fy + 4, self.pad_x + 6, fy + 18], fill=accent_color)
+        curr_y = fy
+        for line in lines:
+            draw.text((self.pad_x + 16, curr_y), line, fill=caption_color, font=self.font_caption)
+            curr_y += line_h
 
     @abstractmethod
     def render(self, scene_data: Dict[str, Any]) -> Image.Image:
