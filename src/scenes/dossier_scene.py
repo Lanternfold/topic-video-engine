@@ -27,6 +27,8 @@ class DossierScene(BaseScene):
         card_border = hex_to_rgb(self.colors.get("card_border", "#1e293b"))
         number_color = hex_to_rgb(self.colors.get("accent_secondary", "#f59e0b"))
 
+        self.ensure_header_legibility(img, headline, tag=tag, supporting_text=supporting_text)
+
         # Render standard header with forensic bracket flair
         curr_y = self.draw_header(
             draw=draw,

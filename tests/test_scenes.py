@@ -158,3 +158,31 @@ class TestSceneRendering(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHeaderLegibility(unittest.TestCase):
+    """Headers stay readable on bright plates such as scanned documents."""
+
+    def _render_on(self, color):
+        import tempfile
+        from PIL import ImageStat
+        profile = load_profile("paranormal_case_file", Path("config/profiles"))
+        with tempfile.TemporaryDirectory() as tmp:
+            plate = Path(tmp) / "plate.png"
+            Image.new("RGB", (1080, 1920), color).save(plate)
+            renderer = get_scene_renderer("dossier", profile=profile, width=1080, height=1920)
+            img = renderer.render({
+                "background_image": str(plate),
+                "headline": "38 Theoretical Physics Studies",
+                "supporting_text": "Warp drive, dark energy, extra dimensions",
+                "tag": "AUTHENTIC GOVERNMENT RECORD",
+            })
+            band = img.crop((0, renderer.pad_y, 1080, renderer.pad_y + 160)).convert("L")
+            return ImageStat.Stat(band).mean[0]
+
+    def test_bright_plate_gets_dark_header_band(self):
+        self.assertLess(self._render_on((250, 250, 250)), 90)
+
+    def test_dark_plate_is_left_alone(self):
+        # A dark plate is already legible; the guard must not change its exposure.
+        self.assertLess(self._render_on((20, 20, 24)), 60)

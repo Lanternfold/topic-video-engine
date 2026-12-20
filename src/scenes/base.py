@@ -218,6 +218,42 @@ class BaseScene(ABC):
         draw = ImageDraw.Draw(img)
         return img, draw
 
+    def ensure_header_legibility(
+        self,
+        img: Image.Image,
+        headline: str,
+        tag: Optional[str] = None,
+        supporting_text: Optional[str] = None,
+        threshold: float = 95.0,
+    ) -> bool:
+        """Darken the header band when the background behind it is too bright.
+
+        Bright plates (document scans, overexposed photos) defeat the gradient
+        scrim, leaving light header text unreadable. Measures the band the
+        header will occupy and, when its mean luminance exceeds the threshold,
+        blends it towards the card background. Returns True when it darkened.
+        """
+        probe = Image.new("RGB", (self.width, self.height))
+        y1 = self.draw_header(ImageDraw.Draw(probe), headline=headline, tag=tag, supporting_text=supporting_text)
+        y0 = 0
+        y1 = min(self.height, y1 + 28)
+        if y1 <= y0:
+            return False
+        if ImageStat.Stat(img.crop((0, self.pad_y, self.width, y1)).convert("L")).mean[0] <= threshold:
+            return False
+        feather = min(90, self.height - y1)
+        box = (0, y0, self.width, y1 + feather)
+        band = img.crop(box)
+        panel_color = hex_to_rgb(self.colors.get("card_bg", self.colors.get("background", "#0d1117")))
+        panel = Image.new(band.mode, band.size, panel_color if band.mode == "RGB" else (*panel_color, 255))
+        # Opaque enough for the header, fading out over `feather` px below it.
+        mask = Image.new("L", band.size, 236)
+        solid = y1 - y0
+        for i in range(feather):
+            mask.paste(int(236 * (1 - (i + 1) / (feather + 1))), (0, solid + i, self.width, solid + i + 1))
+        img.paste(Image.composite(panel, band, mask), box)
+        return True
+
     def draw_header(
         self,
         draw: ImageDraw.ImageDraw,
