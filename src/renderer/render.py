@@ -33,6 +33,20 @@ from src.scenes.fonts import get_font
 from src.scenes.registry import get_scene_renderer
 
 
+def draw_preview_watermark(image: Image.Image, label: str = "PREVIEW DRAFT // PENDING HUMAN APPROVAL") -> Image.Image:
+    """Stamp a prominent preview banner at the top of the frame to prevent unapproved distribution."""
+    base = image.convert("RGBA")
+    overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    font = get_font(["Menlo", "SF Pro Mono", "Courier New", "Arial"], 22)
+    banner_y0 = 36
+    banner_h = 44
+    draw.rectangle([0, banner_y0, base.width, banner_y0 + banner_h], fill=(15, 23, 42, 220), outline=(239, 68, 68, 240), width=1)
+    draw.rectangle([24, banner_y0 + 8, 36, banner_y0 + banner_h - 8], fill=(239, 68, 68, 255))
+    draw.text((48, banner_y0 + 10), label, fill=(248, 250, 252, 240), font=font)
+    return Image.alpha_composite(base, overlay).convert("RGB")
+
+
 def render_video(
     spec_path: Path,
     output_path: Optional[Path] = None,
@@ -40,6 +54,7 @@ def render_video(
     brief_override: Optional[Path] = None,
     require_approval: bool = True,
     verbose: bool = True,
+    is_preview: Optional[bool] = None,
 ) -> Path:
     """Render a video from a content specification JSON file.
 
@@ -86,6 +101,10 @@ def render_video(
 
     # Merge creative brief customizations with base profile
     profile_data = merge_creative_direction(base_profile_data, brief_data)
+
+    if is_preview is None:
+        brief_status = (brief_data.get("approval", {}).get("status") if brief_data else None)
+        is_preview = bool(spec_data.get("preview_mode")) or (not require_approval and brief_status != "approved")
 
     output_cfg = spec_data.get("output", {})
     width = int(output_cfg.get("width", 1080))
@@ -150,7 +169,8 @@ def render_video(
 
             caption_track = scene.get("captions", [])
             if (motion_preset == "static" or motion_strength == 0) and not caption_track:
-                writer.write_frame_repeated(frame_img, frame_count)
+                to_write = draw_preview_watermark(frame_img) if is_preview else frame_img
+                writer.write_frame_repeated(to_write, frame_count)
             else:
                 # Motion and captions share the exact same frame clock.
                 safe_area = profile_data.get("layout", {}).get("mobile_safe_area", {})
@@ -180,6 +200,8 @@ def render_video(
                             bottom_safe_area=bottom_safe,
                             side_safe_area=side_safe,
                         )
+                    if is_preview:
+                        motion_frame = draw_preview_watermark(motion_frame)
                     writer.write_frame(motion_frame)
 
     # Audio tracks are mixed and muxed after video frames are encoded. Their
@@ -211,6 +233,7 @@ def generate_contact_sheet(
     brief_override: Optional[Path] = None,
     thumb_width: int = 360,
     thumb_height: int = 640,
+    is_preview: Optional[bool] = None,
 ) -> Path:
     """Generate a high-resolution contact sheet image showing hero frames of all scenes.
 
@@ -270,12 +293,22 @@ def generate_contact_sheet(
     font_sub = get_font(["Helvetica Neue", "Arial", "sans-serif"], 20)
     font_meta = get_font(["Menlo", "Courier"], 16)
 
+    if is_preview is None:
+        brief_status = (brief_data.get("approval", {}).get("status") if brief_data else None)
+        is_preview = bool(spec_data.get("preview_mode")) or (brief_status != "approved")
+
     title_str = spec_data.get("title", "Topic Video")
     mood_str = brief_data.get("visual_mood") if brief_data else base_profile_data.get("name", profile_id)
     total_dur = sum(s.get("duration", 0.0) for s in scenes)
     draw.text((card_margin_x, 28), f"CREATIVE CONTACT SHEET // {title_str}", fill=(240, 246, 252), font=font_head)
     draw.text((card_margin_x, 72), f"Profile: {profile_id} • Mood: {mood_str}", fill=(139, 148, 158), font=font_sub)
     draw.text((card_margin_x, 102), f"Scenes: {num_scenes} • Total Duration: {total_dur:.1f}s • Target: 9:16 Vertical (1080x1920 @ 30fps)", fill=(56, 189, 248), font=font_meta)
+
+    if is_preview:
+        badge_w = 340
+        draw.rectangle([sheet_w - card_margin_x - badge_w, 24, sheet_w - card_margin_x, 68], fill=(40, 20, 25), outline=(239, 68, 68), width=2)
+        font_warn = get_font(["Menlo", "SF Pro Mono", "Arial Bold"], 16)
+        draw.text((sheet_w - card_margin_x - badge_w + 14, 35), "PREVIEW DRAFT // UNAPPROVED", fill=(248, 113, 113), font=font_warn)
 
     draw.line([(card_margin_x, top_header_h - 15), (sheet_w - card_margin_x, top_header_h - 15)], fill=(48, 54, 61), width=1)
 

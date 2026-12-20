@@ -16,6 +16,7 @@ class TestSceneRendering(unittest.TestCase):
             "developer_workflow": load_profile("developer_workflow", Path("config/profiles")),
             "editorial_data_story": load_profile("editorial_data_story", Path("config/profiles")),
             "kinetic_editorial": load_profile("kinetic_editorial", Path("config/profiles")),
+            "paranormal_case_file": load_profile("paranormal_case_file", Path("config/profiles")),
         }
 
     def _test_scene(self, scene_type: str, scene_data: dict):
@@ -127,6 +128,31 @@ class TestSceneRendering(unittest.TestCase):
                 ],
                 "personal_signature": "Lease locks eliminate 90% of anomalies."
             }
+        )
+
+    def test_dossier_scene(self):
+        self._test_scene(
+            "dossier",
+            {
+                "headline": "Declassified Program Audit",
+                "supporting_text": "Evaluating DIA AAWSAP Contract HHM402-08-C-0072",
+                "tag": "CASE FILE // PRIMARY RECORD",
+                "metric": "$22,000,000",
+                "metric_label": "TOTAL PROGRAM APPROPRIATION (FY08-FY10)",
+                "footnote": "Source: Defense Intelligence Agency FOIA Record",
+            },
+        )
+
+    def test_dossier_scene_with_background_image(self):
+        self._test_scene(
+            "evidence_card",
+            {
+                "headline": "Regional Topography Context",
+                "supporting_text": "Uintah Basin, Utah",
+                "background_image": "assets/pilot_skinwalker/uintah_basin_editorial_landscape.png",
+                "tag": "GEOGRAPHIC CONTEXT",
+                "footnote": "Original Editorial Illustration",
+            },
         )
 
 

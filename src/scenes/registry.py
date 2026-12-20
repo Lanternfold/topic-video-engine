@@ -5,6 +5,7 @@ from typing import Any, Dict, Type
 from src.scenes.base import BaseScene
 from src.scenes.chart_scene import ChartScene
 from src.scenes.conclusion_scene import ConclusionScene
+from src.scenes.dossier_scene import DossierScene
 from src.scenes.stat_scene import StatScene
 from src.scenes.terminal_scene import TerminalScene
 from src.scenes.title_scene import TitleScene
@@ -21,6 +22,8 @@ SCENE_REGISTRY: Dict[str, Type[BaseScene]] = {
     "stat": StatScene,
     "conclusion": ConclusionScene,
     "summary": ConclusionScene,
+    "dossier": DossierScene,
+    "evidence_card": DossierScene,
 }
 
 
